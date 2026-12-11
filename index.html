@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>カロリー＆PFC計算キット｜こうくん</title>
+<meta name="description" content="体重を入れるだけで、1日の目安カロリーとタンパク質・脂質・炭水化物の目安量が出せます。">
+<style>
+  :root{
+    --brown:#846259; --brown-d:#6e4f47; --pink:#e79a90; --pink-d:#d9827a;
+    --panel:#f7e7e3; --cream:#faf4f0; --gold:#c9a66b; --white:#fff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+    background:var(--cream);color:var(--brown);line-height:1.7;font-size:16px;padding-bottom:40px}
+  .wrap{max-width:520px;margin:0 auto;padding:0 16px}
+  header{background:linear-gradient(180deg,#f3d6cf 0%,var(--cream) 100%);padding:28px 0 22px;text-align:center}
+  .badge{display:inline-block;background:var(--pink);color:#fff;font-size:12px;font-weight:700;
+    padding:3px 12px;border-radius:999px;letter-spacing:.05em}
+  h1{font-size:24px;line-height:1.4;margin:10px 0 6px;color:var(--brown-d)}
+  h1 b{color:var(--pink-d)}
+  .lead{font-size:14px}
+  .wave{height:3px;width:120px;margin:12px auto 0;background:repeating-linear-gradient(90deg,var(--gold) 0 10px,transparent 10px 14px);border-radius:2px}
+
+  .card{background:var(--white);border-radius:20px;padding:20px 18px;margin-top:16px;box-shadow:0 2px 10px rgba(132,98,89,.08)}
+  .step{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .step .no{font-size:13px;font-weight:700;color:#fff;background:var(--brown);border-radius:8px;padding:2px 8px}
+  .step h2{font-size:18px;color:var(--brown-d)}
+  label.q{display:block;font-weight:700;margin:14px 0 6px}
+  label.q small{font-weight:400;font-size:13px}
+  .num{display:flex;align-items:center;gap:8px}
+  .num input{flex:1;font-size:28px;font-weight:700;color:var(--brown-d);text-align:center;
+    border:2px solid #ead3cd;border-radius:14px;padding:8px 10px;background:var(--cream);width:100%}
+  .num input:focus{outline:none;border-color:var(--pink)}
+  .num span{font-size:18px;font-weight:700}
+  .seg{display:grid;gap:8px}
+  .seg.c2{grid-template-columns:1fr 1fr}
+  .seg.c3{grid-template-columns:1fr 1fr 1fr}
+  .seg input{position:absolute;opacity:0;pointer-events:none}
+  .seg label{display:block;text-align:center;border:2px solid #ead3cd;border-radius:12px;padding:8px 4px;
+    font-size:14px;line-height:1.35;cursor:pointer;background:var(--cream)}
+  .seg label b{display:block;font-size:16px}
+  .seg input:checked + label{border-color:var(--pink);background:#fdeeea;color:var(--brown-d)}
+  .seg input:focus-visible + label{outline:2px solid var(--pink-d);outline-offset:2px}
+  .hint{font-size:13px;margin-top:6px;color:#9a7b73}
+  .err{color:#c0392b;font-size:14px;font-weight:700;margin-top:8px;display:none}
+
+  .result{background:var(--panel)}
+  .big{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .big div{background:#fff;border-radius:14px;padding:12px 8px;text-align:center}
+  .big small{display:block;font-size:12px;font-weight:700}
+  .big strong{font-size:26px;color:var(--brown-d)}
+  .big .main strong{color:var(--pink-d);font-size:30px}
+  .big em{font-style:normal;font-size:13px;font-weight:700}
+  .pfc{display:grid;gap:10px;margin-top:14px}
+  .pfc .row{background:#fff;border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:10px}
+  .pfc .tag{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    color:#fff;font-weight:800;font-size:20px}
+  .tag.p{background:var(--pink)} .tag.f{background:var(--gold)} .tag.c{background:#b9a29b}
+  .pfc .name{font-weight:700;font-size:15px;line-height:1.3}
+  .pfc .name small{display:block;font-weight:400;font-size:12px;color:#9a7b73}
+  .pfc .g{text-align:right;line-height:1.2}
+  .pfc .g strong{font-size:26px;color:var(--brown-d)}
+  .pfc .g small{display:block;font-size:12px}
+  .bar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin-top:14px}
+  .bar i{display:block;height:100%}
+  .legend{display:flex;justify-content:space-between;font-size:12px;margin-top:4px}
+  .meal{margin-top:14px;background:#fff;border-radius:14px;padding:12px 14px;font-size:14px}
+  .meal b{color:var(--pink-d);font-size:18px}
+  details{margin-top:14px;background:#fff;border-radius:14px;padding:10px 14px;font-size:14px}
+  summary{font-weight:700;cursor:pointer}
+  details ol{margin:8px 0 0 1.2em}
+  details li{margin:4px 0}
+  .note{font-size:13px;margin-top:16px;padding:12px 14px;background:#fff;border-left:4px solid var(--gold);border-radius:8px}
+  .note li{margin-left:1.1em}
+  .next{margin-top:16px;text-align:center}
+  .next p{font-size:14px;margin-bottom:10px}
+  .btn{display:block;background:#06c755;color:#fff;text-decoration:none;font-weight:700;border-radius:999px;padding:14px;font-size:16px}
+  footer{text-align:center;font-size:12px;margin-top:24px;color:#9a7b73}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <span class="badge">公式LINE登録者限定／特典③・④の計算キット</span>
+    <h1>あなたの<b>1日の目安カロリー</b>と<br><b>PFCの目安量</b>がすぐわかる！</h1>
+    <p class="lead">体重を入れるだけでOKです。特典③・④と同じ計算式で計算します！</p>
+    <div class="wave"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card" aria-labelledby="s1">
+    <div class="step"><span class="no">STEP1</span><h2 id="s1">体重とペースを入れる</h2></div>
+
+    <label class="q" for="weight">今の体重</label>
+    <div class="num"><input id="weight" type="number" inputmode="decimal" min="30" max="150" step="0.1" placeholder="55"><span>kg</span></div>
+    <p class="err" id="err">30～150kgの間で入れてください</p>
+    <p class="hint">入力した数字は、このスマホの中で計算するだけです。どこにも送られません。</p>
+
+    <label class="q">1週間に落とすペース <small>（特典③）</small></label>
+    <div class="seg c3" role="radiogroup">
+      <input type="radio" name="pace" id="pace1" value="0.005" checked><label for="pace1"><b>ゆっくり</b>体重の0.5%</label>
+      <input type="radio" name="pace" id="pace2" value="0.0075"><label for="pace2"><b>ふつう</b>体重の0.75%</label>
+      <input type="radio" name="pace" id="pace3" value="0.01"><label for="pace3"><b>しっかり</b>体重の1%</label>
+    </div>
+    <p class="hint">はじめての人は「ゆっくり」がおすすめです！速すぎると筋肉まで落ちやすくなります。</p>
+  </section>
+
+  <section class="card" aria-labelledby="s2">
+    <div class="step"><span class="no">STEP2</span><h2 id="s2">PFCの決め方を選ぶ</h2></div>
+
+    <label class="q">タンパク質 <small>（特典④）</small></label>
+    <div class="seg c2" role="radiogroup">
+      <input type="radio" name="p" id="p1" value="1.2" checked><label for="p1"><b>まずはここから</b>体重×1.2g</label>
+      <input type="radio" name="p" id="p2" value="1.4"><label for="p2"><b>慣れてきたら</b>体重×1.4g</label>
+    </div>
+
+    <label class="q">脂質 <small>（特典④）</small></label>
+    <div class="seg c3" role="radiogroup">
+      <input type="radio" name="f" id="f1" value="0.5"><label for="f1"><b>少なめ</b>体重×0.5g</label>
+      <input type="radio" name="f" id="f2" value="0.75" checked><label for="f2"><b>ふつう</b>体重×0.75g</label>
+      <input type="radio" name="f" id="f3" value="1"><label for="f3"><b>多め</b>体重×1g</label>
+    </div>
+    <p class="hint">脂質は減らしすぎると筋肉がつきにくくなります。最低でも体重×0.5gは摂りましょう！</p>
+  </section>
+
+  <section class="card result" aria-live="polite" aria-labelledby="s3">
+    <div class="step"><span class="no">結果</span><h2 id="s3">あなたの目安</h2></div>
+
+    <div class="big">
+      <div><small>維持カロリー</small><strong id="maint">－</strong><em>kcal</em></div>
+      <div class="main"><small>1日に食べる目安</small><strong id="target">－</strong><em>kcal</em></div>
+    </div>
+
+    <div class="pfc">
+      <div class="row"><span class="tag p">P</span><span class="name">タンパク質<small id="pk">－</small></span><span class="g"><strong id="pg">－</strong>g</span></div>
+      <div class="row"><span class="tag f">F</span><span class="name">脂質<small id="fk">－</small></span><span class="g"><strong id="fg">－</strong>g</span></div>
+      <div class="row"><span class="tag c">C</span><span class="name">炭水化物<small id="ck">－</small></span><span class="g"><strong id="cg">－</strong>g</span></div>
+    </div>
+    <div class="bar" aria-hidden="true"><i id="bp" style="background:var(--pink);width:33%"></i><i id="bf" style="background:var(--gold);width:33%"></i><i id="bc" style="background:#b9a29b;width:34%"></i></div>
+    <div class="legend"><span id="lp">P －%</span><span id="lf">F －%</span><span id="lc">C －%</span></div>
+    <p class="err" id="cerr">炭水化物がマイナスになってしまいました。ペースを「ゆっくり」にするか、脂質を少なめにしてください。</p>
+
+    <div class="meal" id="meal">1食のタンパク質の目安は、体重を入れると出てきます。</div>
+
+    <details>
+      <summary>どうやって計算しているの？</summary>
+      <ol id="how"><li>体重を入れると、ここに計算の中身が出てきます。</li></ol>
+    </details>
+  </section>
+
+  <div class="note">
+    <ul>
+      <li>維持カロリーの「×1.45」は、座り仕事中心で1日8000歩未満の人の目安です。</li>
+      <li>あくまで簡単な目安で、特に女性は個人差が出やすいです。2～3週間続けて、体重の動きを見ながら調整してください。</li>
+      <li>最初の1～2週間の体重の減りは、水分が抜けている分が多いです。ペースは1～2週間たってから見ましょう！</li>
+      <li>妊娠中・授乳中の人、持病がある人、食事制限を医師から受けている人は、医師に相談してから使ってください。</li>
+    </ul>
+  </div>
+
+  <div class="next">
+    <p>数字の意味は特典③・④でくわしく解説しています。<br>分からないことがあったら、LINEに気軽に送ってください！</p>
+    <a class="btn" href="https://lin.ee/9dDuE3U">LINEで相談する</a>
+  </div>
+
+  <footer>筋トレ女子のお悩み専門家 こうくん</footer>
+</main>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var fmt = function(n){ return Math.round(n).toLocaleString('ja-JP'); };
+  var val = function(name){ return parseFloat(document.querySelector('input[name="'+name+'"]:checked').value); };
+
+  function clear(){
+    ['maint','target','pg','fg','cg'].forEach(function(id){ $(id).textContent='－'; });
+    ['pk','fk','ck'].forEach(function(id){ $(id).textContent='－'; });
+    $('lp').textContent='P －%'; $('lf').textContent='F －%'; $('lc').textContent='C －%';
+    $('meal').textContent='1食のタンパク質の目安は、体重を入れると出てきます。';
+    $('how').innerHTML='<li>体重を入れると、ここに計算の中身が出てきます。</li>';
+    $('cerr').style.display='none';
+  }
+
+  function calc(){
+    var raw = $('weight').value;
+    var w = parseFloat(raw);
+    if (raw === '' || isNaN(w)) { $('err').style.display='none'; clear(); return; }
+    if (w < 30 || w > 150) { $('err').style.display='block'; clear(); return; }
+    $('err').style.display='none';
+    try { localStorage.setItem('kou_kit_weight', raw); } catch(e){}
+
+    var pace = val('pace'), pk = val('p'), fk = val('f');
+    // 特典③の計算例（55kg→1750kcal・約0.3kg・1450kcal）と同じ丸め方にそろえる
+    var maint = Math.round(w * 22 * 1.45 / 10) * 10;      // 体重×22×1.45（10kcal単位）
+    var weekKg = Math.round(w * pace / 0.05) * 0.05;      // 1週間に落とす量（0.05kg単位）
+    var deficit = weekKg * 7000 / 7;           // 体脂肪1kg≒7000kcal÷7日
+    var target = maint - deficit;
+
+    var pG = w * pk, fG = w * fk;              // 特典④：P→F→C
+    var pK = pG * 4, fK = fG * 9;
+    var cK = target - pK - fK, cG = cK / 4;
+
+    $('maint').textContent = fmt(maint);
+    $('target').textContent = fmt(target);
+    $('pg').textContent = fmt(pG); $('pk').textContent = '約' + fmt(pK) + 'kcal';
+    $('fg').textContent = fmt(fG); $('fk').textContent = '約' + fmt(fK) + 'kcal';
+
+    if (cK <= 0) {
+      $('cg').textContent='－'; $('ck').textContent='－';
+      $('cerr').style.display='block';
+    } else {
+      $('cerr').style.display='none';
+      $('cg').textContent = fmt(cG); $('ck').textContent = '約' + fmt(cK) + 'kcal';
+      var pp = pK/target*100, fp = fK/target*100, cp = 100-pp-fp;
+      $('bp').style.width=pp+'%'; $('bf').style.width=fp+'%'; $('bc').style.width=cp+'%';
+      $('lp').textContent='P '+Math.round(pp)+'%'; $('lf').textContent='F '+Math.round(fp)+'%'; $('lc').textContent='C '+Math.round(cp)+'%';
+    }
+
+    var mLo = w*0.4, mHi = w*0.55;
+    $('meal').innerHTML = '1食のタンパク質は <b>' + fmt(mLo) + '～' + fmt(mHi) + 'g</b> くらいが目安です。<br>' +
+      '1日' + fmt(pG) + 'gなら、3食で1食約' + fmt(pG/3) + 'g、4食で1食約' + fmt(pG/4) + 'gです。朝もタンパク質を摂りましょう！';
+
+    var paceTxt = (pace*100).toString().replace(/\.?0+$/,'');
+    $('how').innerHTML =
+      '<li>維持カロリー：' + w + '×22×1.45＝約' + fmt(maint) + 'kcal</li>' +
+      '<li>1週間に落とす量：' + w + 'kgの' + paceTxt + '%＝約' + (Math.round(weekKg*100)/100) + 'kg</li>' +
+      '<li>1日に減らすカロリー：' + (Math.round(weekKg*100)/100) + 'kg×7000kcal÷7日＝約' + fmt(deficit) + 'kcal</li>' +
+      '<li>1日に食べる目安：' + fmt(maint) + '－' + fmt(deficit) + '＝約' + fmt(target) + 'kcal</li>' +
+      '<li>タンパク質：' + w + '×' + pk + '＝約' + fmt(pG) + 'g（×4で約' + fmt(pK) + 'kcal）</li>' +
+      '<li>脂質：' + w + '×' + fk + '＝約' + fmt(fG) + 'g（×9で約' + fmt(fK) + 'kcal）</li>' +
+      (cK > 0 ? '<li>炭水化物：残りの約' + fmt(cK) + 'kcal÷4＝約' + fmt(cG) + 'g</li>' : '<li>炭水化物：残りがマイナスのため計算できません</li>');
+  }
+
+  document.querySelectorAll('input').forEach(function(el){
+    el.addEventListener('input', calc); el.addEventListener('change', calc);
+  });
+  try { var s = localStorage.getItem('kou_kit_weight'); if (s) $('weight').value = s; } catch(e){}
+  calc();
+})();
+</script>
+</body>
+</html>
